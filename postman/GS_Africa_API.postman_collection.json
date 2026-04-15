@@ -1,0 +1,391 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-gs-africa-api",
+		"name": "GS Africa API",
+		"description": "Laravel Sanctum API (dual auth: CustomerUser + User). Set `baseUrl` to your app (e.g. Herd: `https://final-gs-africa.test/api`). Run **Login** first; the Tests script stores `token` on the collection for Bearer auth.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://final-gs-africa.test/api"
+		},
+		{
+			"key": "token",
+			"value": ""
+		},
+		{
+			"key": "siteId",
+			"value": "1"
+		},
+		{
+			"key": "siteAreaId",
+			"value": "1"
+		},
+		{
+			"key": "rainfallDataId",
+			"value": "1"
+		},
+		{
+			"key": "rainfallGaugeId",
+			"value": "1"
+		}
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const json = pm.response.json();",
+									"    if (json.token) {",
+									"        pm.collectionVariables.set('token', json.token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"customer@example.com\",\n  \"password\": \"password\"\n}"
+						},
+						"url": "{{baseUrl}}/login",
+						"description": "Tries CustomerUser first, then admin User. Response includes `token`, `tokenable_type`, and `user` (type: `customer_user` or `admin_user`). Token is saved to collection variable `token`."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/logout",
+						"description": "Revokes the current personal access token."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Sites",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "List sites",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/sites",
+						"description": "Paginated (50 per page). Customer users only see sites for their customer."
+					},
+					"response": []
+				},
+				{
+					"name": "Show site",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/sites/{{siteId}}",
+						"description": "Get a single site by ID."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Site areas",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "List site areas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/site-areas?site_id={{siteId}}",
+							"query": [
+								{
+									"key": "site_id",
+									"value": "{{siteId}}",
+									"description": "Optional: filter by site.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Optional query: `site_id` (enable the param above). Paginated (50 per page)."
+					},
+					"response": []
+				},
+				{
+					"name": "Show site area",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/site-areas/{{siteAreaId}}",
+						"description": "Get a single site area by ID."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Rainfall gauges",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "List rainfall gauges",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/rainfall-gauges?site_id={{siteId}}&site_area_id={{siteAreaId}}",
+							"query": [
+								{
+									"key": "site_id",
+									"value": "{{siteId}}",
+									"description": "Optional: filter by site.",
+									"disabled": true
+								},
+								{
+									"key": "site_area_id",
+									"value": "{{siteAreaId}}",
+									"description": "Optional: filter by site area.",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Optional queries (enable as needed): `site_id`, `site_area_id`. Paginated (50 per page). Includes nested `site_area`."
+					},
+					"response": []
+				},
+				{
+					"name": "Show rainfall gauge",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/rainfall-gauges/{{rainfallGaugeId}}",
+						"description": "Get a single rainfall gauge by ID."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Rainfall data",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{token}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "List rainfall data",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/rainfall-data?rainfall_gauge_id={{rainfallGaugeId}}&from=2026-01-01&to=2026-12-31",
+							"query": [
+								{
+									"key": "rainfall_gauge_id",
+									"value": "{{rainfallGaugeId}}",
+									"disabled": true
+								},
+								{
+									"key": "from",
+									"value": "2026-01-01",
+									"disabled": true
+								},
+								{
+									"key": "to",
+									"value": "2026-12-31",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Optional filters (enable params as needed): `rainfall_gauge_id`, `from`, `to` (YYYY-MM-DD). Paginated (50 per page)."
+					},
+					"response": []
+				},
+				{
+					"name": "Show rainfall data",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/rainfall-data/{{rainfallDataId}}",
+						"description": "Get one rainfall record by ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Create rainfall data (gauge)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"rainfall_gauge_id\": 1,\n  \"date\": \"2026-04-15\",\n  \"rain_mm\": 12.5,\n  \"rain_mm_average\": null,\n  \"rain_mm_max\": null,\n  \"rain_mm_min\": null\n}"
+						},
+						"url": "{{baseUrl}}/rainfall-data",
+						"description": "Gauge-level capture: set `rainfall_gauge_id`, `date`, optional `rain_mm` and stat fields. Returns 201."
+					},
+					"response": []
+				},
+				{
+					"name": "Update rainfall data (gauge)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"rainfall_gauge_id\": 1,\n  \"date\": \"2026-04-15\",\n  \"rain_mm\": 15.0,\n  \"rain_mm_average\": null,\n  \"rain_mm_max\": null,\n  \"rain_mm_min\": null\n}"
+						},
+						"url": "{{baseUrl}}/rainfall-data/{{rainfallDataId}}",
+						"description": "Only rows with a gauge (`rainfall_gauge_id` not null). Rollup rows return 403."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete rainfall data (gauge)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/rainfall-data/{{rainfallDataId}}",
+						"description": "Only gauge rows. Returns 204 No Content."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
